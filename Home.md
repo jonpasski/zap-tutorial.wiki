@@ -8,7 +8,7 @@ Now can I include the ZAP extension API as a Maven dep? [Not yet.][zap2091]. Hmm
 
 ## Build API
 
-### Try 1
+### Try 1: fail
 
 * Right-click on `zaproxy/build/build.xml` &rarr; `Run As` &rarr; `2 Ant Build...`
 * Select only `generate-apis` build target and click `Run` results in:
@@ -32,6 +32,12 @@ BUILD SUCCESSFUL
 Total time: 2 seconds
 ```
 OK, so it seems the API repositories need to be included? Well, what the bloody fuck? Looking at [that repo][zapapigo] doesn't show any files whatsoever. 
+
+### Try 2: master vs. develop works
+
+ZAP has a `master` branch that contains the latest shipped release (yay!). Switching to that branch and redoing the steps doesn't help (boo!). However, the `compile` target works (didn't in `develop`). Cool! Alright, tried `dist` and `dist-with-source`. These worked too. I now see a ZAP API jar (build/zap/zap-api-2.4-v7.jar). I see dead jars...
+
+Re-running w/ just `dist` recreates the API jar, FYI.
 
 [ext]: https://github.com/zaproxy/zaproxy/wiki/ZapExtensions
 [addon]: https://github.com/zaproxy/zaproxy/wiki/ZapAddOns
