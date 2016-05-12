@@ -6,8 +6,36 @@ OK.
 
 Now can I include the ZAP extension API as a Maven dep? [Not yet.][zap2091]. Hmm, so there's no clean way to refer to the API without building at least. The built ZAP API jar could be used...
 
+## Build API
+
+### Try 1
+
+* Right-click on `zaproxy/build/build.xml` &rarr; `Run As` &rarr; `2 Ant Build...`
+* Select only `generate-apis` build target and click `Run` results in:
+
+```
+     [java] Generating /Users/jonpasski/git/zaproxy/php/api/zapv2/src/Zap/ForcedUser.php
+     [java] Generating /Users/jonpasski/git/zaproxy/php/api/zapv2/src/Zap/Script.php
+     [java] Generating /Users/jonpasski/git/zaproxy/php/api/zapv2/src/Zap/Stats.php
+     [java] Generating /Users/jonpasski/git/zaproxy/../zap-api-go/zap/acsrf.go
+     [java] Exception in thread "main" java.io.FileNotFoundException: ../zap-api-go/zap/acsrf.go (No such file or directory)
+     [java] 	at java.io.FileOutputStream.open0(Native Method)
+     [java] 	at java.io.FileOutputStream.open(FileOutputStream.java:270)
+     [java] 	at java.io.FileOutputStream.<init>(FileOutputStream.java:213)
+     [java] 	at java.io.FileOutputStream.<init>(FileOutputStream.java:162)
+     [java] 	at java.io.FileWriter.<init>(FileWriter.java:90)
+     [java] 	at org.zaproxy.zap.extension.api.GoAPIGenerator.generateGoComponent(GoAPIGenerator.java:79)
+     [java] 	at org.zaproxy.zap.extension.api.GoAPIGenerator.generateGoFiles(GoAPIGenerator.java:69)
+     [java] 	at org.zaproxy.zap.extension.api.GoAPIGenerator.main(GoAPIGenerator.java:291)
+     [java] Java Result: 1
+BUILD SUCCESSFUL
+Total time: 2 seconds
+```
+OK, so it seems the API repositories need to be included? Well, what the bloody fuck? Looking at [that repo][zapapigo] doesn't show any files whatsoever. 
+
 [ext]: https://github.com/zaproxy/zaproxy/wiki/ZapExtensions
 [addon]: https://github.com/zaproxy/zaproxy/wiki/ZapAddOns
 [addwiki]: https://github.com/zaproxy/zap-extensions/wiki/AddOnDevelopment
 [addxml]: https://github.com/zaproxy/zap-extensions/blob/master/src/org/zaproxy/zap/extension/ZapAddOn.xml
 [zap2091]: https://github.com/zaproxy/zaproxy/issues/2091
+[zapapigo]: https://github.com/zaproxy/zap-api-go
