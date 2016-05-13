@@ -1,5 +1,15 @@
 Notes related to learning and understanding [ZAP's extension][ext] API.
 
+## Setup
+
+* Created a new Eclipse environment via Oomph (zap-mars)
+* Followed the directions on how to [build ZAP][zapbuild]
+* Set the default JRE to 1.7
+
+[zapbuild]: https://github.com/zaproxy/zaproxy/wiki/Building#eclipse---quick-set-up
+
+## Approach
+
 An [add-on][addon] can contain an extension. It seems a standard JAR (w/ a .zap) extension should suffice, assuming it contains a [ZapAddOn.xml][addxml] file is at its top-level. This XML file declares the extension.
 
 OK.
@@ -37,7 +47,7 @@ OK, so it seems the API repositories need to be included? Well, what the bloody 
 
 ZAP has a `master` branch that contains the latest shipped release (yay!). Switching to that branch and redoing the steps doesn't help (boo!). However, the `compile` target works (didn't in `develop`). Cool! Alright, tried `dist` and `dist-with-source`. These worked too. I now see a ZAP API jar (build/zap/zap-api-2.4-v7.jar). I see dead jars...
 
-Re-running w/ just `dist` recreates the API jar, FYI.
+Re-running w/ just `dist` recreates the API jar, FYI. But, use `dist-with-source` for Eclipse :)
 
 ## Local Maven Project: In progress...
 
@@ -57,7 +67,7 @@ Note: there doesn't seem to be any way to dynamically include the add-on via the
 
 ### Install ZAP API into Project
 
-* `mvn install:install-file -DlocalRepositoryPath=repo -DcreateChecksum=true -Dpackaging=jar -Dfile=/path/to/build/zap/zap-api-2.4-v7.jar -DgroupId=org.owasp.zap -DartifactId=zap-api -Dversion=2.4.7`
+* `mvn install:install-file -DlocalRepositoryPath=repo -DcreateChecksum=true -Dpackaging=jar -Dfile=/Users/jonpasski/git/zaproxy/build/zap/zap-api-2.4-v7.jar -DgroupId=org.owasp.zap -DartifactId=zap-api -Dversion=2.4.7`
 * Updated pom.xml:
 
 ```xml
@@ -80,8 +90,79 @@ Note: there doesn't seem to be any way to dynamically include the add-on via the
 
 * Created a class and extended... wait! I don't see the abstract extension class...
 
-UGH. This zap-client-api is not the jar I seek...
+**UGH** This zap-client-api is not the jar I seek...
 
+OH LOL:
+
+```
+copy-source-to-build:
+     [copy] Copying 1052 files to /Users/jonpasski/git/zaproxy/build/build
+      [jar] Building jar: /Users/jonpasski/git/zaproxy/build/zap/${zap.jar}
+...
+      [jar] Building jar: /Users/jonpasski/git/zaproxy/build/zap/zap-api-2.4-v7.jar
+```
+
+* Renamed `${zap.jar}` to zap.jar
+* Deleted the previous repo directory
+* Installed it via the maven command: `mvn install:install-file -DlocalRepositoryPath=repo -DcreateChecksum=true -Dpackaging=jar -Dfile=/Users/jonpasski/git/zaproxy/build/zap/zap.jar -DgroupId=org.owasp.zap -DartifactId=zap-api -Dversion=2.4.3`
+* Updated `pom.xml`
+
+OK, I can now see `org.parosproxy.paros.extension.ExtensionAdaptor` in my build path, schweet.
+
+* Created a class that extends the `ExtensionAdaptor` abstract class.
+
+### XML
+
+* Copied `zap-extensions/src/org/zaproxy/zap/extension/ZapAddOn.xml` to `src/main/resources` and edited:
+
+```xml
+<zapaddon>
+	<name>ZAP tutorial</name>
+	<version>1</version>
+	<semver>0.0.1</semver>
+	<description>Super long ZAP tutorial description</description>
+	<author>Jon Passki</author>
+	<url>https://github.com/jonpasski/zap-tutorial</url>
+	<extensions>
+		<extension>us.passki.tutorial.zap.TutorialExtension</extension>
+	</extensions>
+</zapaddon>
+```
+
+### Rename Artifact
+
+```xml
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-jar-plugin</artifactId>
+  <version>2.6</version>
+  <configuration>
+      <!-- https://github.com/zaproxy/zaproxy/wiki/ZapAddOns
+      <id>-<status>-<version>.zap
+      <id> is a unique identifier which should match the package the add-on is implemented in
+      <status> is an indication of how mature the add-on is: alpha, beta or release
+      <version> is an integer which increments with each new released version
+       -->
+    <finalName>tutorial-alpha-1.zap</finalName>
+  </configuration>
+</plugin>
+```
+
+### Build
+
+```
+[INFO] Building jar: /Users/jonpasski/git/jonpasski/zap-tutorial/target/tutorial-alpha-1.zap.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+```
+
+Hmm, it's ending in `.jar` not `.zap`. Manually renaming for now.
+
+### Install
+
+OK, copied to my ZAP plugin directory (along w/ the other `.zap` files). Managing the Add-ons didn't show the plugin. Hmm, restarting didn't seem to do anything either :(
+
+Well, what the fuck?
 
 [ext]: https://github.com/zaproxy/zaproxy/wiki/ZapExtensions
 [addon]: https://github.com/zaproxy/zaproxy/wiki/ZapAddOns
