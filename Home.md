@@ -164,6 +164,34 @@ OK, copied to my ZAP plugin directory (along w/ the other `.zap` files). Managin
 
 Well, what the fuck?
 
+```
+grep tutorial ~/Library/Application\ Support/ZAP/zap.log
+2016-05-12 19:08:28,824 [ZAP-BootstrapGUI] DEBUG AddOnCollection - Found addon tutorial version 1
+2016-05-12 19:08:28,864 [ZAP-BootstrapGUI] DEBUG AddOnLoader - Can't load add-on ZAP tutorial because of ZAP version constraints; Not before= Not from= Current Version=2.4.3
+```
+
+Well, that explains things :)
+
+* Added `<not-before-version>2.4.0</not-before-version>` to the ZAP XML file...
+* Re-ran and saw this in the log:
+
+```
+2016-05-12 19:15:29,826 [ZAP-BootstrapGUI] DEBUG AddOnCollection - Found addon tutorial version 1
+2016-05-12 19:15:30,266 [ZAP-BootstrapGUI] DEBUG ExtensionFactory - Unordered extension us.passki.tutorial.zap.TutorialExtension
+2016-05-12 19:15:35,074 [ZAP-BootstrapGUI] INFO  ExtensionLoader - Initializing us.passki.tutorial.zap.TutorialExtension
+```
+
+And was able to view it in the UI via the Manage Add-on button, whoop!
+
+## Other Lessons Learned
+
+* The ZAP download comes with a suitable JAR file, so no need for the source.
+
+# Summary
+
+OK, got dirty with ZAP extensions by creating a stand-alone maven project that could be deployed to ZAP. There are some minor quirks still, but all in all, the add-on seems doable. Sadly, it seems ZAP needs to be restarted for it to work, so unit test the fuck out of the add-on / extension. But at least I don't need to fork the repo and hook the extension into their build system :D
+
+
 [ext]: https://github.com/zaproxy/zaproxy/wiki/ZapExtensions
 [addon]: https://github.com/zaproxy/zaproxy/wiki/ZapAddOns
 [addwiki]: https://github.com/zaproxy/zap-extensions/wiki/AddOnDevelopment
