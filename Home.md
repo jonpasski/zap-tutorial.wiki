@@ -39,9 +39,55 @@ ZAP has a `master` branch that contains the latest shipped release (yay!). Switc
 
 Re-running w/ just `dist` recreates the API jar, FYI.
 
+## Local Maven Project: In progress...
+
+Rough idea:
+* Create a skeleton Maven project.
+* ["Install"][sorepo] the ZAP API jar into a local repo within the skeleton Maven project.
+* Copy / create a `ZapAddOn.xml` file and put into `src/main/resources`.
+* Build the add-on and [rename it][somvnrename] to `blahblah.zap`.
+* Copy the add-on to my locally installed ZAP `plugin` directory and test.
+
+Note: there doesn't seem to be any way to dynamically include the add-on via the GUI. (It can be uninstalled.) So we'll see what the copy does :-/
+
+### Create the Skeleton
+
+* `File` &rarr; `New` &rarr; `Other...` &rarr; `Git` &rarr; `Git repository`: ~/git/jonpasski/zap-tutorial
+* `File` &rarr; `New` &rarr; `Other...` &rarr; `Maven` &rarr; `Maven Project` ... point to above directory
+
+### Install ZAP API into Project
+
+* `mvn install:install-file -DlocalRepositoryPath=repo -DcreateChecksum=true -Dpackaging=jar -Dfile=/path/to/build/zap/zap-api-2.4-v7.jar -DgroupId=org.owasp.zap -DartifactId=zap-api -Dversion=2.4.7`
+* Updated pom.xml:
+
+```xml
+  <repositories>
+    <repository>
+      <id>repo</id>
+      <url>file://${project.basedir}/repo</url>
+    </repository>
+  </repositories>
+  <dependencies>
+    <dependency>
+      <groupId>org.owasp.zap</groupId>
+      <artifactId>zap-api</artifactId>
+      <version>2.4.7</version>
+    </dependency>
+  </dependencies>
+```
+
+### Create Extension
+
+* Created a class and extended... wait! I don't see the abstract extension class...
+
+UGH. This zap-client-api is not the jar I seek...
+
+
 [ext]: https://github.com/zaproxy/zaproxy/wiki/ZapExtensions
 [addon]: https://github.com/zaproxy/zaproxy/wiki/ZapAddOns
 [addwiki]: https://github.com/zaproxy/zap-extensions/wiki/AddOnDevelopment
 [addxml]: https://github.com/zaproxy/zap-extensions/blob/master/src/org/zaproxy/zap/extension/ZapAddOn.xml
 [zap2091]: https://github.com/zaproxy/zaproxy/issues/2091
 [zapapigo]: https://github.com/zaproxy/zap-api-go
+[sorepo]: http://stackoverflow.com/a/7623805
+[somvnrename]: http://stackoverflow.com/a/14490656
